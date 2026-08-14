@@ -92,6 +92,11 @@ export async function scheduleTomorrowMorning(message: string): Promise<string> 
 /** Profilin numerolojisinden yarınki mesajı üretir ve yerel bildirim olarak programlar. */
 export async function scheduleDailyForProfile(profile: UserProfile): Promise<string> {
   await ensureAndroidChannel();
+  const hasPermission = await requestPermissionIfNeeded();
+  if (!hasPermission) {
+    console.warn("[notifications] Bildirim izni yok, günlük mesaj programlanamadı");
+    return "";
+  }
   const message = dailyMessage(profile.numerology.yasamYolu, profile.zodiac);
   return scheduleTomorrowMorning(message);
 }
