@@ -25,9 +25,10 @@ export default function ChatScreen({ match, onBack }: Props) {
 
   const send = async () => {
     if (!text.trim()) return;
-    await mockBackend.sendMessage(match.id, text.trim());
-    setMessages((m) => [...m, { id: String(Date.now()), from: "me", text: text.trim(), at: Date.now() }]);
+    const trimmedText = text.trim();
     setText("");
+    await mockBackend.sendMessage(match.id, trimmedText);
+    setMessages((m) => [...m, { id: String(Date.now()), from: "me", text: trimmedText, at: Date.now() }]);
   };
 
   useEffect(() => {

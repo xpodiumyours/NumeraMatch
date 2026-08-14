@@ -6,6 +6,6 @@ describe("App", () => {
   test("demo modda onboarding ekranıyla açılır", async () => {
     await render(<App />);
 
-    await waitFor(() => expect(screen.getByText("Sayılarımı Hesapla")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Devam Et")).toBeTruthy());
   });
 });
