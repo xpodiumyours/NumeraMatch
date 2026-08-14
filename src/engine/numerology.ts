@@ -22,25 +22,44 @@ export function normalize(text: string): string {
 export function reduceNumber(n: number): number {
   let num = n;
   while (num > 9 && num !== 11 && num !== 22) {
-    num = String(num)
-      .split("")
-      .reduce((s, d) => s + Number(d), 0);
+    let sum = 0;
+    while (num > 0) {
+      sum += num % 10;
+      num = Math.floor(num / 10);
+    }
+    num = sum;
   }
   return num;
 }
 
 function sumLetters(text: string, chart: Record<string, number>): number {
-  return normalize(text)
-    .split("")
-    .reduce((sum, ch) => sum + (chart[ch] || 0), 0);
+  const normalized = normalize(text);
+  let sum = 0;
+  for (let i = 0; i < normalized.length; i++) {
+    const ch = normalized[i];
+    sum += chart[ch] || 0;
+  }
+  return sum;
 }
 
 function vowelsOnly(text: string): string {
-  return normalize(text).split("").filter((c) => VOWELS.includes(c)).join("");
+  const normalized = normalize(text);
+  let result = "";
+  for (let i = 0; i < normalized.length; i++) {
+    const c = normalized[i];
+    if (VOWELS.includes(c)) result += c;
+  }
+  return result;
 }
 
 function consonantsOnly(text: string): string {
-  return normalize(text).split("").filter((c) => !VOWELS.includes(c)).join("");
+  const normalized = normalize(text);
+  let result = "";
+  for (let i = 0; i < normalized.length; i++) {
+    const c = normalized[i];
+    if (!VOWELS.includes(c)) result += c;
+  }
+  return result;
 }
 
 export interface NumerologyProfile {
@@ -62,7 +81,12 @@ export interface BirthInput {
 }
 
 export function birthDigits({ day, month, year }: BirthInput): number[] {
-  return (String(day) + String(month) + String(year)).split("").map(Number);
+  const dateStr = String(day) + String(month) + String(year);
+  const digits: number[] = [];
+  for (let i = 0; i < dateStr.length; i++) {
+    digits.push(Number(dateStr[i]));
+  }
+  return digits;
 }
 
 export function calculateNumerology(
@@ -73,10 +97,17 @@ export function calculateNumerology(
   const full = name + surname;
   const pisagorHam = sumLetters(full, PISAGOR);
   const keldaniHam = sumLetters(full, KELDANI);
-  const dateSum = birthDigits(birth).reduce((s, d) => s + d, 0);
+  
+  const dateDigits = birthDigits(birth);
+  let dateSum = 0;
+  for (let i = 0; i < dateDigits.length; i++) {
+    dateSum += dateDigits[i];
+  }
 
-  const ruhHam = sumLetters(vowelsOnly(full), PISAGOR);
-  const kisilikHam = sumLetters(consonantsOnly(full), PISAGOR);
+  const vowelsStr = vowelsOnly(full);
+  const consonantsStr = consonantsOnly(full);
+  const ruhHam = sumLetters(vowelsStr, PISAGOR);
+  const kisilikHam = sumLetters(consonantsStr, PISAGOR);
 
   return {
     pisagor: reduceNumber(pisagorHam),
@@ -184,10 +215,14 @@ export function compatibilityScore(a: NumerologyProfile, b: NumerologyProfile): 
     else if (k.startsWith("1-")) score += 2;
   }
 
-  const [l1, l2] = keys.map((k) => k.split("-").map(Number));
-  if (l1[0] === l1[1] && l2[0] === l2[1]) score += 4;
-  if (l1[0] === l1[1]) score += 3;
-  if (l2[0] === l2[1]) score += 3;
+  let sameCount = 0;
+  for (const k of keys) {
+    const parts = k.split("-");
+    if (parts[0] === parts[1]) sameCount++;
+  }
+  
+  if (sameCount >= 2) score += 4;
+  if (sameCount >= 1) score += 3 * sameCount;
 
   return Math.min(100, Math.max(0, score));
 }
