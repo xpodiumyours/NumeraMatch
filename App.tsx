@@ -38,7 +38,7 @@ function MainTabs({
 }: {
   onOpenChat: (m: Match) => void;
   onOpenPremium: () => void;
-  onMatch: (name: string) => void;
+  onMatch: (name: string, matchId: string) => void;
   onLogout: () => void;
   onDeleteAccount: () => void;
 }) {
@@ -55,7 +55,7 @@ function MainTabs({
         {() => <DailyScreen onOpenPremium={onOpenPremium} />}
       </Tab.Screen>
       <Tab.Screen name="Keşif" options={{ tabBarLabel: "Keşif", tabBarIcon: StarIcon }}>
-        {() => <DiscoverScreen onMatch={onMatch} />}
+        {(props) => <DiscoverScreen {...props} onMatch={onMatch} />}
       </Tab.Screen>
       <Tab.Screen name="Eşleşmeler" options={{ tabBarLabel: "Eşleşmeler", tabBarIcon: StarIcon }}>
         {() => <MatchesScreen onOpenChat={onOpenChat} />}
@@ -89,6 +89,7 @@ const navTheme = {
 export default function App() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [matchName, setMatchName] = useState("");
+  const [matchId, setMatchId] = useState<string | undefined>(undefined);
   const [matchVisible, setMatchVisible] = useState(false);
   const [activeChat, setActiveChat] = useState<Match | null>(null);
   const [premiumOpen, setPremiumOpen] = useState(false);
@@ -116,9 +117,21 @@ export default function App() {
     })();
   }, [authed]);
 
-  const handleMatch = (name: string) => {
+  const handleMatch = (name: string, id: string) => {
     setMatchName(name);
+    setMatchId(id);
     setMatchVisible(true);
+  };
+
+  const handleMatchChat = () => {
+    setMatchVisible(false);
+    // Eşleşme ID'si ile sohbet ekranını açmak için activeChat'i ayarla
+    if (matchId) {
+      mockBackend.getMatches().then((matches) => {
+        const match = matches.find((m) => m.id === matchId);
+        if (match) setActiveChat(match);
+      });
+    }
   };
 
   if (authed === null) {
@@ -146,18 +159,19 @@ export default function App() {
             <Stack.Screen name="Main">
               {() => (
                 <>
-<MainTabs
-                     onOpenChat={setActiveChat}
-                     onOpenPremium={() => setPremiumOpen(true)}
-                     onMatch={handleMatch}
-                     onLogout={() => mockBackend.logout().then(() => setAuthed(false))}
-                     onDeleteAccount={() => mockBackend.logout().then(() => setAuthed(false))}
-                   />
+                  <MainTabs
+                    onOpenChat={setActiveChat}
+                    onOpenPremium={() => setPremiumOpen(true)}
+                    onMatch={handleMatch}
+                    onLogout={() => mockBackend.logout().then(() => setAuthed(false))}
+                    onDeleteAccount={() => mockBackend.logout().then(() => setAuthed(false))}
+                  />
                   <MatchModal
                     visible={matchVisible}
                     name={matchName}
                     onClose={() => setMatchVisible(false)}
-                    onChat={() => setMatchVisible(false)}
+                    onChat={handleMatchChat}
+                    matchId={matchId}
                   />
                 </>
               )}
