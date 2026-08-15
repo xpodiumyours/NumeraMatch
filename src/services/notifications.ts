@@ -52,7 +52,6 @@ export async function ensureAndroidChannel(): Promise<void> {
   await Notifications.setNotificationChannelAsync(DAILY_CHANNEL_ID, {
     name: "Günlük Mesaj",
     importance: Notifications.AndroidImportance.HIGH,
-    sound: "default",
     vibrationPattern: [0, 250, 250, 250],
     lightColor: "#D4AF37",
   });

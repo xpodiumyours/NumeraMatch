@@ -65,7 +65,6 @@ describe("scheduleDailyForProfile", () => {
       expect.objectContaining({
         name: "Günlük Mesaj",
         importance: Notifications.AndroidImportance.HIGH,
-        sound: "default",
       })
     );
   });

@@ -207,7 +207,7 @@ export const mockBackend = {
     return candidates;
   },
 
-  async like(uid: string): Promise<boolean> {
+  async like(uid: string): Promise<number | null> {
     await delay(300);
     const likesRaw = await AsyncStorage.getItem(STORAGE_KEYS.likes);
     const likes: string[] = likesRaw ? JSON.parse(likesRaw) : [];
@@ -247,10 +247,10 @@ export const mockBackend = {
         const existing = (matchesCache || []).filter((m) => m.id !== match.id);
         matchesCache = [match, ...existing];
         await AsyncStorage.setItem(STORAGE_KEYS.matches, JSON.stringify(matchesCache));
-        return true;
+        return result.score;
       }
     }
-    return false;
+    return null;
   },
 
   async pass(uid: string) {

@@ -1,51 +1,56 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { COLORS, SPACING, RADIUS, FONT } from "../theme";
-import { mockBackend, UserProfile } from "../services/mock";
-import { meaningOf, dailyMessage } from "../engine/meanings";
 import {
-  requestPermissionIfNeeded,
-  scheduleDailyForProfile,
-} from "../services/notifications";
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+  Platform,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import * as Notifications from "expo-notifications";
+import { COLORS, SURFACES, SPACING, RADIUS, FONT } from "../theme";
+import { mockBackend, UserProfile } from "../services/mock";
+import { dailyMessage } from "../engine/meanings";
+import { personalYear, personalMonth, personalDay } from "../engine/numerology";
+import { scheduleDailyForProfile } from "../services/notifications";
 
-interface Props {
-  onOpenPremium: () => void;
-}
+const NOTIF_ASKED_KEY = "nm_notif_asked";
 
-export default function DailyScreen({ onOpenPremium }: Props) {
+export default function DailyScreen() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [msg, setMsg] = useState("");
-  const [notifOn, setNotifOn] = useState<boolean | null>(null);
+  const [py, setPy] = useState(0);
+  const [pm, setPm] = useState(0);
+  const [pd, setPd] = useState(0);
+  const [showNotifBanner, setShowNotifBanner] = useState(false);
 
   useEffect(() => {
     (async () => {
       const p = await mockBackend.getProfile();
+      if (!p) return;
       setProfile(p);
-      if (p) setMsg(dailyMessage(p.numerology.yasamYolu, p.zodiac));
-    })();
-  }, []);
+      setMsg(dailyMessage(p.numerology.yasamYolu, p.zodiac));
 
-  useEffect(() => {
-    (async () => {
-      try {
-        setNotifOn(await requestPermissionIfNeeded());
-      } catch {
-        setNotifOn(false);
+      const now = new Date();
+      setPy(personalYear(p.birth, now));
+      setPm(personalMonth(p.birth, now));
+      setPd(personalDay(p.birth, now));
+
+      const { status } = await Notifications.getPermissionsAsync();
+      if (status === "undetermined") {
+        setShowNotifBanner(true);
       }
     })();
   }, []);
 
-  const onEnableNotifications = async () => {
-    try {
-      const granted = await requestPermissionIfNeeded();
-      setNotifOn(granted);
-      if (granted) {
-        const p = await mockBackend.getProfile();
-        if (p) await scheduleDailyForProfile(p);
+  const handleNotifChoice = async (yes: boolean) => {
+    setShowNotifBanner(false);
+    if (yes) {
+      const { status } = await Notifications.requestPermissionsAsync();
+      if (status === "granted" && profile) {
+        await scheduleDailyForProfile(profile);
       }
-    } catch {
-      setNotifOn(false);
     }
   };
 
@@ -57,74 +62,114 @@ export default function DailyScreen({ onOpenPremium }: Props) {
     );
   }
 
-  const m = meaningOf(profile.numerology.yasamYolu);
+  const today = new Date();
+  const dateStr = today.toLocaleDateString("tr-TR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    weekday: "long",
+  });
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.day}>Bugün · {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}</Text>
-        <Text style={styles.title}>Günün Mesajı</Text>
+        <Text style={styles.title}>Bugün</Text>
+        <Text style={styles.date}>{dateStr}</Text>
 
-        <View style={styles.sunCard}>
-          <View style={styles.sunRow}>
-            <View style={styles.sunNum}>
-              <Text style={styles.sunNumText}>{profile.numerology.yasamYolu}</Text>
-              <Text style={styles.sunNumLabel}>Yaşam Yolu</Text>
-            </View>
-            <View style={styles.sunMeta}>
-              <Text style={styles.sunZodiac}>{profile.zodiac}</Text>
-              <Text style={styles.sunElement}>{m.element} · {m.gokyuzu}</Text>
-            </View>
-          </View>
+        <View style={styles.dayNumberCard}>
+          <Text style={styles.dayNumber}>{pd}</Text>
+          <Text style={styles.dayLabel}>Kişisel Gün</Text>
+        </View>
+
+        <View style={styles.contextLine}>
+          <Text style={styles.contextText}>
+            Yıl {py} · Ay {pm} · Gün {pd}
+          </Text>
         </View>
 
         <View style={styles.msgCard}>
           <Text style={styles.msgText}>{msg}</Text>
         </View>
-
-        {notifOn === null ? null : notifOn ? (
-          <Text style={styles.tip}>Bildirim açık: her sabah 08:00</Text>
-        ) : (
-          <>
-            <Text style={styles.tip}>
-              Bildirim kapalı: sabah mesajınızı kaçırmayın. Yıldızlar sizinle konuşuyor ✦
-            </Text>
-            <TouchableOpacity style={styles.notifBtn} onPress={onEnableNotifications}>
-              <Text style={styles.notifText}>Bildirimleri Aç</Text>
-            </TouchableOpacity>
-          </>
-        )}
-
-        <TouchableOpacity style={styles.premiumBtn} onPress={onOpenPremium}>
-          <Text style={styles.premiumText}>✦ Detaylı Uyum Analizini Aç</Text>
-        </TouchableOpacity>
       </View>
+
+      {showNotifBanner && (
+        <View style={styles.notifBanner}>
+          <Text style={styles.notifText}>
+            Her sabah kişisel mesajını almak ister misin?
+          </Text>
+          <View style={styles.notifActions}>
+            <TouchableOpacity
+              style={styles.notifBtnYes}
+              onPress={() => handleNotifChoice(true)}
+            >
+              <Text style={styles.notifBtnYesText}>Evet</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.notifBtnNo}
+              onPress={() => handleNotifChoice(false)}
+            >
+              <Text style={styles.notifBtnNoText}>Hayır</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
-  content: { flex: 1, padding: SPACING.lg, alignItems: "center" },
-  day: { color: COLORS.textMuted, fontSize: FONT.small, letterSpacing: 1, textTransform: "uppercase" },
-  title: { color: COLORS.gold, fontSize: FONT.title, fontWeight: "800", marginTop: 4 },
-  sunCard: {
-    width: "100%",
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.bg,
+  },
+  content: {
+    flex: 1,
+    padding: SPACING.lg,
+    alignItems: "center",
+  },
+  title: {
+    color: COLORS.gold,
+    fontSize: FONT.title,
+    fontWeight: "800",
+  },
+  date: {
+    color: COLORS.textMuted,
+    fontSize: FONT.small,
+    marginTop: SPACING.xs,
+    letterSpacing: 0.5,
+    textTransform: "capitalize",
+  },
+  dayNumberCard: {
+    marginTop: SPACING.xl,
+    alignItems: "center",
     backgroundColor: COLORS.bgCard,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.gold,
-    padding: SPACING.lg,
-    marginTop: SPACING.lg,
-    alignItems: "center",
+    paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.xl,
+    width: "100%",
   },
-  sunRow: { flexDirection: "row", alignItems: "center", gap: SPACING.lg },
-  sunNum: { alignItems: "center" },
-  sunNumText: { color: COLORS.primary, fontSize: 56, fontWeight: "800" },
-  sunNumLabel: { color: COLORS.textMuted, fontSize: FONT.tiny, letterSpacing: 1 },
-  sunMeta: { alignItems: "center" },
-  sunZodiac: { color: COLORS.text, fontSize: 22, fontWeight: "700" },
-  sunElement: { color: COLORS.accent, fontSize: FONT.small, marginTop: 4 },
+  dayNumber: {
+    color: COLORS.primary,
+    fontSize: 64,
+    fontWeight: "800",
+  },
+  dayLabel: {
+    color: COLORS.textMuted,
+    fontSize: FONT.tiny,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    marginTop: SPACING.xs,
+  },
+  contextLine: {
+    marginTop: SPACING.md,
+  },
+  contextText: {
+    color: COLORS.textMuted,
+    fontSize: FONT.tiny,
+    letterSpacing: 0.5,
+  },
   msgCard: {
     width: "100%",
     backgroundColor: COLORS.bgCard2,
@@ -134,26 +179,58 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  msgText: { color: COLORS.text, fontSize: FONT.body, lineHeight: 26, textAlign: "center", fontStyle: "italic" },
-  tip: { color: COLORS.textMuted, fontSize: FONT.small, textAlign: "center", marginTop: SPACING.lg, lineHeight: 20 },
-  notifBtn: {
-    backgroundColor: COLORS.bgCard,
-    borderColor: COLORS.primary,
-    borderWidth: 1,
+  msgText: {
+    color: COLORS.text,
+    fontSize: FONT.body,
+    lineHeight: 26,
+    textAlign: "center",
+    fontStyle: "italic",
+  },
+  notifBanner: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: SURFACES.elevated,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    padding: SPACING.lg,
+    paddingBottom: SPACING.xl,
+  },
+  notifText: {
+    color: COLORS.text,
+    fontSize: FONT.body,
+    textAlign: "center",
+    marginBottom: SPACING.md,
+  },
+  notifActions: {
+    flexDirection: "row",
+    gap: SPACING.md,
+  },
+  notifBtnYes: {
+    flex: 1,
+    backgroundColor: COLORS.primary,
     borderRadius: RADIUS.md,
     padding: SPACING.md,
-    paddingHorizontal: SPACING.xl,
-    marginTop: SPACING.md,
+    alignItems: "center",
   },
-  notifText: { color: COLORS.primary, fontWeight: "700" },
-  premiumBtn: {
+  notifBtnYesText: {
+    color: "#1A1030",
+    fontWeight: "700",
+    fontSize: FONT.body,
+  },
+  notifBtnNo: {
+    flex: 1,
     backgroundColor: COLORS.bgCard,
-    borderColor: COLORS.gold,
-    borderWidth: 1,
     borderRadius: RADIUS.md,
     padding: SPACING.md,
-    paddingHorizontal: SPACING.xl,
-    marginTop: SPACING.lg,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
-  premiumText: { color: COLORS.gold, fontWeight: "700" },
+  notifBtnNoText: {
+    color: COLORS.textMuted,
+    fontWeight: "600",
+    fontSize: FONT.body,
+  },
 });
