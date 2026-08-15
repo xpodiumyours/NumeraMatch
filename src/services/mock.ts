@@ -220,8 +220,9 @@ export const mockBackend = {
       if (person && profile) {
         const score = compatibilityScore(profile.numerology, person.numerology);
         const note = compatibilityNote(profile.numerology.pisagor, person.numerology.pisagor);
+        const matchId = `m_${uid}`;
         const match: Match = {
-          id: `m_${uid}`,
+          id: matchId,
           person,
           score,
           note,
@@ -234,10 +235,10 @@ export const mockBackend = {
             },
           ],
         };
-        const existing = (matchesCache || []).filter((m) => m.id !== match.id);
+        const existing = (matchesCache || []).filter((m) => m.id !== matchId);
         matchesCache = [match, ...existing];
         await AsyncStorage.setItem(STORAGE_KEYS.matches, JSON.stringify(matchesCache));
-        return true;
+        return true; // Eşleşme oldu, match ID'si match.id'de
       }
     }
     return false;

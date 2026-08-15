@@ -1,4 +1,4 @@
-```
+```gitignore
 # Dependencies
 node_modules/
 
@@ -6,19 +6,38 @@ node_modules/
 dist/
 build/
 *.js.map
-*.ts.map
-*.jsx.map
-*.tsx.map
 
 # Environment
 .env
 .env.local
-.env.*
+*.env.*
 
-# Logs
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs and temp files
 *.log
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
 
 # Coverage
 coverage/
-.nyc_output/
+htmlcov/
+.coverage
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.mypy_cache/
+.pytest_cache/
 ```

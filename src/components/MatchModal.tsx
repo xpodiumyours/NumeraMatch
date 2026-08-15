@@ -7,9 +7,10 @@ interface Props {
   name: string;
   onClose: () => void;
   onChat: () => void;
+  matchId?: string; // Eşleşme ID'si, sohbet ekranına yönlendirmek için
 }
 
-export default function MatchModal({ visible, name, onClose, onChat }: Props) {
+export default function MatchModal({ visible, name, onClose, onChat, matchId }: Props) {
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
@@ -19,10 +20,10 @@ export default function MatchModal({ visible, name, onClose, onChat }: Props) {
           <Text style={styles.subtitle}>
             {name} ile sayılarınız buluştu
           </Text>
-          <TouchableOpacity style={styles.primaryBtn} onPress={onChat}>
+          <TouchableOpacity testID="match-modal-chat" style={styles.primaryBtn} onPress={onChat}>
             <Text style={styles.primaryText}>Mesaj Gönder</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.secondaryBtn} onPress={onClose}>
+          <TouchableOpacity testID="match-modal-continue" style={styles.secondaryBtn} onPress={onClose}>
             <Text style={styles.secondaryText}>Keşfetmeye Devam Et</Text>
           </TouchableOpacity>
         </View>
