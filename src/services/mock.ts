@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { calculateNumerology, zodiacSign, NumerologyProfile, compatibilityScore, compatibilityNote } from "../engine/numerology";
+import { calculateNumerology, zodiacSign, NumerologyProfile, compatibilityScore, compatibilityNote, computeCompatibility } from "../engine/numerology";
 import { dailyMessage } from "../engine/meanings";
 
 export interface Person {
@@ -7,6 +7,7 @@ export interface Person {
   name: string;
   surname: string;
   age: number;
+  birth: { day: number; month: number; year: number };
   bio: string;
   zodiac: string;
   numerology: NumerologyProfile;
@@ -14,6 +15,8 @@ export interface Person {
   premium: boolean;
   distance: string;
   daily: string;
+  genderIdentity?: "kadın" | "erkek" | "diger" | "belirtmek_istemiyorum";
+  interestedIn?: "kadın" | "erkek" | "fark_etmez";
 }
 
 export interface UserProfile {
@@ -26,6 +29,8 @@ export interface UserProfile {
   numerology: NumerologyProfile;
   premium: boolean;
   ageVerified?: boolean;
+  genderIdentity?: "kadın" | "erkek" | "diger" | "belirtmek_istemiyorum";
+  interestedIn?: "kadın" | "erkek" | "fark_etmez";
 }
 
 export interface ReportEntry {
@@ -88,15 +93,17 @@ function makePerson(uid: string, birthSeed: number): Person {
   const name = FIRST[Math.floor(rand() * FIRST.length)];
   const surname = LAST[Math.floor(rand() * LAST.length)];
   const bio = BIOS[Math.floor(rand() * BIOS.length)];
-  const numerology = calculateNumerology(name, surname, { day, month, year });
+  const birth = { day, month, year };
+  const numerology = calculateNumerology(name, surname, birth);
   const age = new Date().getFullYear() - year;
   return {
     uid,
     name,
     surname,
     age,
+    birth,
     bio,
-    zodiac: zodiacSign({ day, month, year }),
+    zodiac: zodiacSign(birth),
     numerology,
     photos: [],
     premium: rand() > 0.8,
@@ -218,18 +225,21 @@ export const mockBackend = {
       const person = MOCK_USERS.find((u) => u.uid === uid);
       const profile = await this.getProfile();
       if (person && profile) {
-        const score = compatibilityScore(profile.numerology, person.numerology);
-        const note = compatibilityNote(profile.numerology.pisagor, person.numerology.pisagor);
+        const result = computeCompatibility(
+          profile.name, profile.surname, profile.birth,
+          person.name, person.surname, person.birth
+        );
+        const note = result.explanation.summary;
         const match: Match = {
           id: `m_${uid}`,
           person,
-          score,
+          score: result.score,
           note,
           chat: [
             {
               id: "1",
               from: uid,
-              text: `Merhaba! Sayılarımız ${score} uyum gösteriyor ✨ Sayılarımız konuşsun bakalım.`,
+              text: `Merhaba! Sayılarımız ${result.score} uyum gösteriyor ✨ Sayılarımız konuşsun bakalım.`,
               at: Date.now(),
             },
           ],

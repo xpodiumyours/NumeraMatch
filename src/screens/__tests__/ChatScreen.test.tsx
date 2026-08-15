@@ -12,6 +12,7 @@ const match: Match = {
     name: "Elif",
     surname: "Yılmaz",
     age: 30,
+    birth: { day: 1, month: 1, year: 1996 },
     bio: "Kahve, kitap ve uzun sohbetler.",
     zodiac: "Aslan",
     numerology: calculateNumerology("Elif", "Yılmaz", { day: 1, month: 1, year: 1996 }),
