@@ -1,17 +1,58 @@
 export const COLORS = {
-  bg: "#0F0C1D",
-  bgCard: "#1A1530",
-  bgCard2: "#221C3D",
-  text: "#E8E3F5",
-  textMuted: "#9A92BD",
-  primary: "#C9A2FF",
-  accent: "#FFD27A",
-  gold: "#D4AF37",
-  danger: "#FF6B6B",
-  success: "#6BCB77",
-  border: "#332B52",
-  gradient: ["#6D3FD1", "#9A5CF0"] as const,
+  bg: "#0A0A0F",
+  bgCard: "#141420",
+  bgCard2: "#1C1C2E",
+  text: "#F5F0EB",
+  textMuted: "#8A8698",
+  primary: "#9B8EC4",
+  accent: "#D4B896",
+  gold: "#C9A96E",
+  danger: "#E85D5D",
+  success: "#5CB870",
+  border: "#2A2A3C",
+  gradient: ["#2A1F3D", "#3D2F5C"] as const,
 };
+
+export const SURFACES = {
+  base: "#0A0A0F",
+  raised: "#141420",
+  elevated: "#1C1C2E",
+  overlay: "rgba(10, 10, 15, 0.85)",
+} as const;
+
+export const MOTION = {
+  default: {
+    duration: 300,
+    easing: "ease-in-out" as const,
+  },
+  fast: {
+    duration: 150,
+    easing: "ease-out" as const,
+  },
+  slow: {
+    duration: 500,
+    easing: "ease-in-out" as const,
+  },
+  spring: {
+    damping: 15,
+    stiffness: 150,
+    mass: 1,
+  },
+} as const;
+
+export const TYPOGRAPHY = {
+  weight: {
+    regular: "400" as const,
+    medium: "500" as const,
+    semibold: "600" as const,
+    bold: "700" as const,
+  },
+  lineHeight: {
+    tight: 1.2,
+    normal: 1.5,
+    relaxed: 1.7,
+  },
+} as const;
 
 export const SPACING = {
   xs: 4,

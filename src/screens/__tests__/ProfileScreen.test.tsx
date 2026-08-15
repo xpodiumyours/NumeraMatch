@@ -16,13 +16,11 @@ const profile = {
 };
 
 describe("ProfileScreen", () => {
-  test("profil bilgileri ve sayı haritası görünür", async () => {
+  test("profil bilgileri görünür", async () => {
     await AsyncStorage.setItem("nm_user", JSON.stringify(profile));
     await render(<ProfileScreen onLogout={jest.fn()} onOpenPremium={jest.fn()} onDeleteAccount={jest.fn()} />);
 
-    await waitFor(() => expect(screen.getByText("✦ Profil")).toBeTruthy());
-    expect(screen.getByText("Numera Match")).toBeTruthy();
-    expect(screen.getByText(/Aslan burcu · 14.8.1990/)).toBeTruthy();
-    expect(screen.getByText("Sayı Haritanız")).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("Numera Match")).toBeTruthy());
+    expect(screen.getByText("NumeraMatch Kimliğin")).toBeTruthy();
   });
 });

@@ -38,7 +38,7 @@ function MainTabs({
 }: {
   onOpenChat: (m: Match) => void;
   onOpenPremium: () => void;
-  onMatch: (name: string) => void;
+  onMatch: (name: string, score: number) => void;
   onLogout: () => void;
   onDeleteAccount: () => void;
 }) {
@@ -52,7 +52,7 @@ function MainTabs({
       }}
     >
       <Tab.Screen name="Günlük" options={{ tabBarLabel: "Günlük", tabBarIcon: StarIcon }}>
-        {() => <DailyScreen onOpenPremium={onOpenPremium} />}
+        {() => <DailyScreen />}
       </Tab.Screen>
       <Tab.Screen name="Keşif" options={{ tabBarLabel: "Keşif", tabBarIcon: StarIcon }}>
         {() => <DiscoverScreen onMatch={onMatch} />}
@@ -89,6 +89,7 @@ const navTheme = {
 export default function App() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [matchName, setMatchName] = useState("");
+  const [matchScore, setMatchScore] = useState(0);
   const [matchVisible, setMatchVisible] = useState(false);
   const [activeChat, setActiveChat] = useState<Match | null>(null);
   const [premiumOpen, setPremiumOpen] = useState(false);
@@ -116,8 +117,9 @@ export default function App() {
     })();
   }, [authed]);
 
-  const handleMatch = (name: string) => {
+  const handleMatch = (name: string, score: number) => {
     setMatchName(name);
+    setMatchScore(score);
     setMatchVisible(true);
   };
 
@@ -156,6 +158,7 @@ export default function App() {
                   <MatchModal
                     visible={matchVisible}
                     name={matchName}
+                    score={matchScore}
                     onClose={() => setMatchVisible(false)}
                     onChat={() => setMatchVisible(false)}
                   />

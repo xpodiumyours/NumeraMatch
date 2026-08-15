@@ -13,9 +13,10 @@ import { mockBackend, Match } from "../services/mock";
 
 interface Props {
   onOpenChat: (match: Match) => void;
+  onDiscover?: () => void;
 }
 
-export default function MatchesScreen({ onOpenChat }: Props) {
+export default function MatchesScreen({ onOpenChat, onDiscover }: Props) {
   const [matches, setMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -36,41 +37,57 @@ export default function MatchesScreen({ onOpenChat }: Props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>✦ Eşleşmeler</Text>
+      <Text style={styles.header}>Eşleşmeler</Text>
       {matches.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyStar}>✧</Text>
-          <Text style={styles.emptyText}>
-            Henüz eşleşme yok. Keşfet ekranında sağa kaydır; sayılarınız buluşsun.
+          <Text style={styles.emptyIcon}>✦</Text>
+          <Text style={styles.emptyTitle}>Henüz eşleşme yok</Text>
+          <Text style={styles.emptyDesc}>
+            Keşfet ekranında sağa kaydır, sayılarınız buluşsun.
           </Text>
+          {onDiscover && (
+            <TouchableOpacity style={styles.emptyBtn} onPress={onDiscover}>
+              <Text style={styles.emptyBtnText}>Keşfe Dön</Text>
+            </TouchableOpacity>
+          )}
         </View>
       ) : (
         <FlatList
           data={matches}
           keyExtractor={(m) => m.id}
           contentContainerStyle={styles.list}
-          renderItem={({ item }) => (
-            <TouchableOpacity style={styles.card} onPress={() => onOpenChat(item)}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>
-                  {item.person.name[0]}
-                  {item.person.surname[0]}
-                </Text>
-              </View>
-              <View style={styles.info}>
-                <Text style={styles.name}>
-                  {item.person.name} {item.person.surname}
-                </Text>
-                <Text style={styles.score}>
-                  Uyum: <Text style={styles.scoreValue}>{item.score}%</Text> · {item.person.zodiac}
-                </Text>
-                <Text style={styles.lastMsg} numberOfLines={1}>
-                  {item.chat[item.chat.length - 1]?.text}
-                </Text>
-              </View>
-              <Text style={styles.arrow}>›</Text>
-            </TouchableOpacity>
-          )}
+          renderItem={({ item }) => {
+            const lastMsg =
+              item.chat.length > 0
+                ? item.chat[item.chat.length - 1].text
+                : undefined;
+            return (
+              <TouchableOpacity
+                style={styles.card}
+                onPress={() => onOpenChat(item)}
+              >
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>
+                    {item.person.name[0]}
+                    {item.person.surname[0]}
+                  </Text>
+                </View>
+                <View style={styles.info}>
+                  <Text style={styles.name} numberOfLines={1}>
+                    {item.person.name} {item.person.surname}
+                  </Text>
+                  {lastMsg && (
+                    <Text style={styles.lastMsg} numberOfLines={1}>
+                      {lastMsg}
+                    </Text>
+                  )}
+                </View>
+                <View style={styles.scoreBadge}>
+                  <Text style={styles.scoreValue}>{item.score}%</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          }}
         />
       )}
     </SafeAreaView>
@@ -78,9 +95,22 @@ export default function MatchesScreen({ onOpenChat }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg, paddingTop: SPACING.lg },
-  title: { color: COLORS.gold, fontSize: FONT.heading, fontWeight: "700", marginHorizontal: SPACING.lg, marginBottom: SPACING.md },
-  list: { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xl },
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.bg,
+  },
+  header: {
+    color: COLORS.gold,
+    fontSize: FONT.heading,
+    fontWeight: "700",
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.md,
+  },
+  list: {
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.xl,
+  },
   card: {
     flexDirection: "row",
     alignItems: "center",
@@ -89,12 +119,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     padding: SPACING.md,
-    marginBottom: SPACING.md,
+    marginBottom: SPACING.sm,
   },
   avatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: COLORS.bgCard2,
     borderWidth: 1.5,
     borderColor: COLORS.primary,
@@ -102,14 +132,72 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: SPACING.md,
   },
-  avatarText: { color: COLORS.primary, fontSize: 20, fontWeight: "700" },
-  info: { flex: 1 },
-  name: { color: COLORS.text, fontSize: FONT.body, fontWeight: "700" },
-  score: { color: COLORS.textMuted, fontSize: FONT.small, marginTop: 2 },
-  scoreValue: { color: COLORS.success, fontWeight: "700" },
-  lastMsg: { color: COLORS.textMuted, fontSize: FONT.small, marginTop: 4, opacity: 0.8 },
-  arrow: { color: COLORS.textMuted, fontSize: 28, marginLeft: SPACING.sm },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: SPACING.xl },
-  emptyStar: { fontSize: 44, color: COLORS.gold, marginBottom: SPACING.md },
-  emptyText: { color: COLORS.textMuted, textAlign: "center", fontSize: FONT.body, lineHeight: 22 },
+  avatarText: {
+    color: COLORS.primary,
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  info: {
+    flex: 1,
+  },
+  name: {
+    color: COLORS.text,
+    fontSize: FONT.body,
+    fontWeight: "700",
+  },
+  lastMsg: {
+    color: COLORS.textMuted,
+    fontSize: FONT.small,
+    marginTop: 3,
+    opacity: 0.8,
+  },
+  scoreBadge: {
+    backgroundColor: COLORS.bgCard2,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    marginLeft: SPACING.sm,
+  },
+  scoreValue: {
+    color: COLORS.success,
+    fontSize: FONT.small,
+    fontWeight: "700",
+  },
+  empty: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: SPACING.xl,
+  },
+  emptyIcon: {
+    fontSize: 48,
+    color: COLORS.gold,
+    marginBottom: SPACING.md,
+  },
+  emptyTitle: {
+    color: COLORS.text,
+    fontSize: FONT.heading,
+    fontWeight: "700",
+    marginBottom: SPACING.sm,
+  },
+  emptyDesc: {
+    color: COLORS.textMuted,
+    textAlign: "center",
+    fontSize: FONT.body,
+    lineHeight: 22,
+    marginBottom: SPACING.lg,
+  },
+  emptyBtn: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.xl,
+  },
+  emptyBtnText: {
+    color: "#1A1030",
+    fontWeight: "700",
+    fontSize: FONT.body,
+  },
 });

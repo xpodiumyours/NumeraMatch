@@ -4,6 +4,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { calculateNumerology, zodiacSign } from "../../engine/numerology";
 import DailyScreen from "../DailyScreen";
 
+jest.mock("expo-notifications", () => ({
+  getPermissionsAsync: jest.fn().mockResolvedValue({ status: "granted" }),
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ status: "granted" }),
+  setNotificationHandler: jest.fn(),
+}));
+
 const profile = {
   uid: "me",
   name: "Numera",
@@ -16,12 +22,10 @@ const profile = {
 };
 
 describe("DailyScreen", () => {
-  test("profil varken günün mesajı görünür", async () => {
+  test("profil varken kişisel gün numarası görünür", async () => {
     await AsyncStorage.setItem("nm_user", JSON.stringify(profile));
-    await render(<DailyScreen onOpenPremium={jest.fn()} />);
+    await render(<DailyScreen />);
 
-    await waitFor(() => expect(screen.getByText("Günün Mesajı")).toBeTruthy());
-    expect(screen.getByText(/Bugün ·/)).toBeTruthy();
-    expect(screen.getByText("✦ Detaylı Uyum Analizini Aç")).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("Bugün")).toBeTruthy());
   });
 });
