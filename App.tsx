@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, Text, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -125,57 +126,63 @@ export default function App() {
 
   if (authed === null) {
     return (
-      <View style={{ flex: 1, backgroundColor: COLORS.bg, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator size="large" color={COLORS.gold} />
-      </View>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: COLORS.bg, alignItems: "center", justifyContent: "center" }}>
+          <ActivityIndicator size="large" color={COLORS.gold} />
+        </View>
+      </GestureHandlerRootView>
     );
   }
 
   if (activeChat) {
     return (
-      <SafeAreaProvider>
-        <ChatScreen match={activeChat} onBack={() => setActiveChat(null)} />
-        <StatusBar style="light" />
-      </SafeAreaProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaProvider>
+          <ChatScreen match={activeChat} onBack={() => setActiveChat(null)} />
+          <StatusBar style="light" />
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     );
   }
 
   return (
-    <SafeAreaProvider>
-      <NavigationContainer theme={navTheme}>
-        {authed ? (
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="Main">
-              {() => (
-                <>
-<MainTabs
-                     onOpenChat={setActiveChat}
-                     onOpenPremium={() => setPremiumOpen(true)}
-                     onMatch={handleMatch}
-                     onLogout={() => mockBackend.logout().then(() => setAuthed(false))}
-                     onDeleteAccount={() => mockBackend.logout().then(() => setAuthed(false))}
-                   />
-                  <MatchModal
-                    visible={matchVisible}
-                    name={matchName}
-                    score={matchScore}
-                    onClose={() => setMatchVisible(false)}
-                    onChat={() => setMatchVisible(false)}
-                  />
-                </>
-              )}
-            </Stack.Screen>
-            {premiumOpen && (
-              <Stack.Screen name="Premium">
-                {() => <PremiumScreen onBack={() => setPremiumOpen(false)} />}
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <NavigationContainer theme={navTheme}>
+          {authed ? (
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Main">
+                {() => (
+                  <>
+                    <MainTabs
+                      onOpenChat={setActiveChat}
+                      onOpenPremium={() => setPremiumOpen(true)}
+                      onMatch={handleMatch}
+                      onLogout={() => mockBackend.logout().then(() => setAuthed(false))}
+                      onDeleteAccount={() => mockBackend.logout().then(() => setAuthed(false))}
+                    />
+                    <MatchModal
+                      visible={matchVisible}
+                      name={matchName}
+                      score={matchScore}
+                      onClose={() => setMatchVisible(false)}
+                      onChat={() => setMatchVisible(false)}
+                    />
+                  </>
+                )}
               </Stack.Screen>
-            )}
-          </Stack.Navigator>
-        ) : (
-          <OnboardingScreen onDone={() => setAuthed(true)} />
-        )}
-      </NavigationContainer>
-      <StatusBar style="light" />
-    </SafeAreaProvider>
+              {premiumOpen && (
+                <Stack.Screen name="Premium">
+                  {() => <PremiumScreen onBack={() => setPremiumOpen(false)} />}
+                </Stack.Screen>
+              )}
+            </Stack.Navigator>
+          ) : (
+            <OnboardingScreen onDone={() => setAuthed(true)} />
+          )}
+        </NavigationContainer>
+        <StatusBar style="light" />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
