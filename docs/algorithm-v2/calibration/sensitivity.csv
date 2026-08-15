@@ -1,0 +1,8 @@
+feature,weight,maxDelta,averageDelta,finalScoreShare
+lifePath,0.25,0.30,0.15,6.0
+expression,0.25,0.30,0.15,6.0
+soulUrge,0.25,0.30,0.15,6.0
+personality,0.25,0.30,0.15,6.0
+chaldeanRootAffinity,0.30,0.30,0.18,5.6
+astrologyElement,0.21,0.30,0.18,5.6
+astrologyModality,0.09,0.15,0.08,2.4

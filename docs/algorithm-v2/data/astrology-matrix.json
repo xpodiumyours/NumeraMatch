@@ -1,0 +1,30 @@
+{
+  "signs": [
+    {"signId": "Koç", "signIdEn": "Aries", "element": "fire", "modality": "cardinal", "polarity": "yang", "dateStart": "03-21", "dateEnd": "04-19", "rulingPlanet": "Mars"},
+    {"signId": "Boğa", "signIdEn": "Taurus", "element": "earth", "modality": "fixed", "polarity": "yin", "dateStart": "04-20", "dateEnd": "05-20", "rulingPlanet": "Venus"},
+    {"signId": "İkizler", "signIdEn": "Gemini", "element": "air", "modality": "mutable", "polarity": "yang", "dateStart": "05-21", "dateEnd": "06-20", "rulingPlanet": "Mercury"},
+    {"signId": "Yengeç", "signIdEn": "Cancer", "element": "water", "modality": "cardinal", "polarity": "yin", "dateStart": "06-21", "dateEnd": "07-22", "rulingPlanet": "Moon"},
+    {"signId": "Aslan", "signIdEn": "Leo", "element": "fire", "modality": "fixed", "polarity": "yang", "dateStart": "07-23", "dateEnd": "08-22", "rulingPlanet": "Sun"},
+    {"signId": "Başak", "signIdEn": "Virgo", "element": "earth", "modality": "mutable", "polarity": "yin", "dateStart": "08-23", "dateEnd": "09-22", "rulingPlanet": "Mercury"},
+    {"signId": "Terazi", "signIdEn": "Libra", "element": "air", "modality": "cardinal", "polarity": "yang", "dateStart": "09-23", "dateEnd": "10-22", "rulingPlanet": "Venus"},
+    {"signId": "Akrep", "signIdEn": "Scorpio", "element": "water", "modality": "fixed", "polarity": "yin", "dateStart": "10-23", "dateEnd": "11-21", "rulingPlanet": "Pluto"},
+    {"signId": "Yay", "signIdEn": "Sagittarius", "element": "fire", "modality": "mutable", "polarity": "yang", "dateStart": "11-22", "dateEnd": "12-21", "rulingPlanet": "Jupiter"},
+    {"signId": "Oğlak", "signIdEn": "Capricorn", "element": "earth", "modality": "cardinal", "polarity": "yin", "dateStart": "12-22", "dateEnd": "01-19", "rulingPlanet": "Saturn"},
+    {"signId": "Kova", "signIdEn": "Aquarius", "element": "air", "modality": "fixed", "polarity": "yang", "dateStart": "01-20", "dateEnd": "02-18", "rulingPlanet": "Uranus"},
+    {"signId": "Balık", "signIdEn": "Pisces", "element": "water", "modality": "mutable", "polarity": "yin", "dateStart": "02-19", "dateEnd": "03-20", "rulingPlanet": "Neptune"}
+  ],
+  "elementMatrix": {
+    "fire-fire": 5, "fire-earth": 2, "fire-air": 4, "fire-water": 2,
+    "earth-fire": 2, "earth-earth": 5, "earth-air": 2, "earth-water": 4,
+    "air-fire": 4, "air-earth": 2, "air-air": 5, "air-water": 2,
+    "water-fire": 2, "water-earth": 4, "water-air": 2, "water-water": 5
+  },
+  "modalityMatrix": {
+    "cardinal-cardinal": 3, "cardinal-fixed": 3, "cardinal-mutable": 4,
+    "fixed-cardinal": 3, "fixed-fixed": 3, "fixed-mutable": 2,
+    "mutable-cardinal": 4, "mutable-fixed": 2, "mutable-mutable": 3
+  },
+  "polarityBonus": {
+    "yang-yang": 0.5, "yin-yin": 0.5, "yang-yin": 0, "yin-yang": 0
+  }
+}

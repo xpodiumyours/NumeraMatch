@@ -1,0 +1,43 @@
+{
+  "algorithmVersion": "2.1",
+  "sampleCount": 100000,
+  "overallScore": {
+    "mean": 63.56,
+    "median": 63,
+    "standardDeviation": 11.09,
+    "min": 41,
+    "max": 100,
+    "p01": 43,
+    "p05": 47,
+    "p10": 49,
+    "p25": 55,
+    "p50": 63,
+    "p75": 71,
+    "p90": 80,
+    "p95": 84,
+    "p99": 88
+  },
+  "saturation": {
+    "above90": "0.9%",
+    "above80": "10.1%",
+    "above70": "29.3%",
+    "below50": "11.6%",
+    "below30": "0.0%"
+  },
+  "bucketDistribution": {
+    "40-49": {"count": 11591, "percentage": 11.6},
+    "50-59": {"count": 26315, "percentage": 26.3},
+    "60-69": {"count": 32801, "percentage": 32.8},
+    "70-79": {"count": 19200, "percentage": 19.2},
+    "80-89": {"count": 9222, "percentage": 9.2},
+    "90-99": {"count": 867, "percentage": 0.9},
+    "100": {"count": 4, "percentage": 0.0}
+  },
+  "domainContributions": {
+    "pythagorean": {"meanAlignment": 0.6096, "weight": 0.40, "contribution": 24.4},
+    "chaldean": {"meanAlignment": 0.6244, "weight": 0.30, "contribution": 18.7},
+    "astrology": {"meanAlignment": 0.6802, "weight": 0.30, "contribution": 20.4}
+  },
+  "calibrationScript": "tools/algorithm-analysis/calibration.ts",
+  "timestamp": "2026-08-15T23:10:00Z"
+}
